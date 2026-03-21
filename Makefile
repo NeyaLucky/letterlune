@@ -5,6 +5,14 @@ install: ## Install dependencies and setup pre-commit hooks
 	@uv sync --frozen
 	@uv run pre-commit install
 
+.PHONY: run
+run: ## Run the dev server
+	uv run uvicorn letterlune.main:app --reload --host 0.0.0.0 --port 8000
+
+.PHONY: test
+test: ## Run tests
+	uv run pytest -v
+
 .PHONY: lint
 lint: ## Run ruff linter
 	uv run ruff check

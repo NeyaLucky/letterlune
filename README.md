@@ -1,70 +1,78 @@
-# Python Repo Template
+# 🌙 LetterLune
 
-## ⚙️ Installation
+Cold email drafting service powered by LangGraph streaming pipeline.
 
-### 🔧 Set Up the Python Environment
+## ⚙️ Setup
 
-#### 1. Clone the repository
-
-```bash
-git clone REPO_NAME
-cd REPO_NAME
-```
-
-#### 2. Install `uv` — A fast Python package manager
-
-📖 [Installation guide](https://docs.astral.sh/uv/getting-started/installation/)
-
-#### 3. Create and activate a virtual environment
+### 1. Clone and install
 
 ```bash
-uv venv
-source .venv/bin/activate
-```
-
-Alternatively, you can use the predefined Makefile command:
-
-```bash
-make install
-```
-This will set up the virtual environment, install dependencies, and configure pre-commit hooks automatically.
-
-#### 4. Install dependencies (choose ONE path)
-
-##### 4.1 Reproduce exact versions (use uv.lock)
-
-```bash
-# Usage environment (pinned, reproducible)
-uv sync --locked
-
-# Development environment (pinned + dev extras)
-uv sync --locked --extra dev
-```
-
-- Uses the checked-in uv.lock exactly; no re-resolution.
-- Ideal for CI and deterministic installs.
-
-##### 4.2 Resolve fresh compatible versions (from pyproject.toml)
-
-```bash
-# Usage environment (resolve now and write/update uv.lock)
+git clone <repo-url>
+cd letterlune
 uv sync
-
-# Development environment (resolve + dev extras)
-uv sync --extra dev
 ```
 
-- Resolves to the latest compatible versions and writes/updates uv.lock.
-- Ideal when you want newer dependency versions locally.
-
-##### 4.3 pip-style installs (do NOT enforce the lockfile)
+### 2. Configure environment
 
 ```bash
-# Usage only
-uv pip install .
-
-# Development (editable) install
-uv pip install -e .[dev]
+cp .env.dist .env
 ```
 
-> These behave like regular pip installs and ignore uv.lock.
+Edit `.env` and add your [Groq API key](https://console.groq.com):
+
+```
+GROQ_API_KEY=gsk_your_key_here
+DB_PATH=./letterlune.db
+```
+
+### 3. Run locally
+
+```bash
+make run
+# or
+uv run uvicorn letterlune.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+### 4. Run with Docker
+
+```bash
+docker compose up --build
+```
+
+## 📡 API
+
+### `GET /health`
+```bash
+curl http://localhost:8000/health
+```
+
+### `POST /draft` — synchronous JSON
+```bash
+curl -X POST http://localhost:8000/draft \
+  -H "Content-Type: application/json" \
+  -d '{"company": "Acme Corp", "role": "CTO", "pain_point": "slow deploys"}'
+```
+
+### `POST /draft/stream` — SSE streaming
+```bash
+curl -X POST http://localhost:8000/draft/stream \
+  -H "Content-Type: application/json" \
+  -d '{"company": "Acme Corp", "role": "CTO", "pain_point": "slow deploys"}'
+```
+
+## 🧪 Tests
+
+```bash
+uv run pytest -v
+```
+
+## 🏗️ Tech Stack
+
+| Component | Technology |
+|---|---|
+| Web framework | FastAPI + uvicorn |
+| LLM | Groq API (`llama-3.3-70b-versatile`) via `langchain-groq` |
+| Graph | LangGraph `StateGraph` |
+| Streaming | `graph.astream_events()` → `StreamingResponse` |
+| Database | `aiosqlite` |
+| Config | `pydantic-settings` + `.env` |
